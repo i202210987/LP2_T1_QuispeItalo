@@ -3,7 +3,9 @@ package gui;
 import java.awt.EventQueue;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.List;
 
+import javax.persistence.EntityManager;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
@@ -11,6 +13,11 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+
+import model.Dentista;
+import model.EquipoDental;
+import util.JPAUtil;
+
 import javax.swing.JTextArea;
 import java.awt.Font;
 
@@ -42,7 +49,7 @@ public class DlgEquipoDental extends JDialog implements ActionListener {
 	private JScrollPane scrollPane;
 	private JTextArea txtSalida;
 
-	// Tipo de operación a procesar: Adicionar, Consultar, Modificar o Eliminar
+	// Tipo de operaciï¿½n a procesar: Adicionar, Consultar, Modificar o Eliminar
 	private int tipoOperacion;
 
 	// Constantes para los tipos de operaciones
@@ -258,11 +265,45 @@ public class DlgEquipoDental extends JDialog implements ActionListener {
 	}
 
 	void cargarDentistas() {
+		EntityManager manager = JPAUtil.getEntityManager();
+		String jpql = "select d from Dentista d";
 
+		try {
+			List<Dentista> lstDentista = manager.createQuery(jpql, Dentista.class).getResultList();
+
+			for (Dentista dentista : lstDentista) {
+				cboDentistas.addItem(dentista);
+			}
+
+		} finally {
+			manager.close();
+		}
 	}
 
 	void listar() {
-
+		EntityManager manager = JPAUtil.getEntityManager();
+		String jpql = "select e from EquipoDental e";
+		
+		try {
+			List<EquipoDental> lstEquipode = manager.createQuery(jpql, EquipoDental.class).getResultList();
+			for (EquipoDental equipoDental : lstEquipode) {
+				Dentista dentista = equipoDental.getDentista();
+				
+				imprimir("Nro Equipo............:" + equipoDental.getNroEquipo());
+				imprimir("Nombre................:" + equipoDental.getNombre());
+				imprimir("CoSto.................:" + equipoDental.getCosto());
+				imprimir("Fecha de adquisicion..:" + equipoDental.getFecAdquisicion());
+				imprimir("Dentista..............:" + dentista.getCop() + "-" + dentista.getNombreCompleto());
+				imprimir("Correo............,,..:" + dentista.getCorreo());
+				imprimir("Especialidad..........:" + dentista.getIdEspecialidad());
+				imprimir("Estado................:" + equipoDental.getEstado());
+				imprimir("..............................................\n");
+			}
+			
+		} finally {
+			manager.close();
+		}
+		
 	}
 
 	void adicionar() {
@@ -281,7 +322,7 @@ public class DlgEquipoDental extends JDialog implements ActionListener {
 
 	}
 
-	// Métodos tipo void (con parámetros)
+	// Mï¿½todos tipo void (con parï¿½metros)
 	void habilitarEntradas(boolean sino) {
 		txtNombre.setEditable(sino);
 		txtCosto.setEditable(sino);
